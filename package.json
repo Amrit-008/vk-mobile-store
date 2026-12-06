@@ -3,7 +3,6 @@
   "version": "1.0.0",
   "private": true,
   "description": "VK Mobile Store - static site plus serverless API (Vercel + Supabase)",
-  "engines": { "node": "20.x" },
   "scripts": {
     "test": "node tests/backend.test.js",
     "2fa": "node make-2fa-secret.js"
