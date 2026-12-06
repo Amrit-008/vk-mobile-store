@@ -1,0 +1,52 @@
+// Phone models for the repair and sell forms. Add a model by typing it into the right list (comma separated).
+(() => {
+  const list = (s) => s.split(',').map((x) => x.trim()).filter(Boolean);
+  window.VK_MODELS = {
+    'Apple iPhone': list(`iPhone 6, 6 Plus, 6s, 6s Plus, SE (2016), 7, 7 Plus, 8, 8 Plus, X, XR, XS, XS Max,
+      11, 11 Pro, 11 Pro Max, SE (2020), 12 mini, 12, 12 Pro, 12 Pro Max, 13 mini, 13, 13 Pro, 13 Pro Max, SE (2022),
+      14, 14 Plus, 14 Pro, 14 Pro Max, 15, 15 Plus, 15 Pro, 15 Pro Max, 16, 16 Plus, 16 Pro, 16 Pro Max, 16e,
+      17, Air, 17 Pro, 17 Pro Max, 17e, 18 Pro, 18 Pro Max, Duo`).map((m) => (m.startsWith('iPhone') ? m : `iPhone ${m}`)),
+    Samsung: list(`Galaxy S6, S6 Edge, S6 Edge+, S7, S7 Edge, S8, S8+, S9, S9+, S10e, S10, S10+, S10 Lite,
+      S20, S20+, S20 Ultra, S20 FE, S21, S21+, S21 Ultra, S21 FE, S22, S22+, S22 Ultra, S23, S23+, S23 Ultra, S23 FE,
+      S24, S24+, S24 Ultra, S24 FE, S25, S25+, S25 Ultra, S25 Edge, S25 FE, S26, S26+, S26 Ultra,
+      Note 5, Note 7, Note FE, Note 8, Note 9, Note 10, Note 10+, Note 10 Lite, Note 20, Note 20 Ultra,
+      Z Flip, Z Flip 3, Z Flip 4, Z Flip 5, Z Flip 6, Z Flip 7, Z Flip 7 FE, Z Flip 8,
+      Fold, Z Fold 2, Z Fold 3, Z Fold 4, Z Fold 5, Z Fold 6, Z Fold 7, Z Fold 8, Z Fold 8 Ultra,
+      A3 (2016), A5 (2016), A7 (2016), A3 (2017), A5 (2017), A7 (2017), A6, A6+, A7 (2018), A8+, A9 (2018),
+      A10, A10s, A20, A20s, A30, A30s, A50, A50s, A70, A70s, A80, A01, A11, A21s, A31, A51, A71,
+      A02, A02s, A12, A22, A32, A52, A52s 5G, A72, A03, A03s, A13, A23, A33 5G, A53 5G, A73 5G,
+      A04, A04s, A14, A24, A34 5G, A54 5G, A05, A05s, A15, A25 5G, A35 5G, A55 5G,
+      A06, A16 5G, A26 5G, A36 5G, A56 5G, A07, A17 5G, A37 5G, A57 5G,
+      M10, M20, M30, M30s, M40, M01, M11, M21, M31, M31s, M51, M02, M12, M32, M42, M52 5G, M62,
+      M13, M33 5G, M53 5G, M04, M14, M34 5G, M54 5G, M05, M15 5G, M35 5G, M55 5G, M06 5G, M16 5G, M36 5G, M56 5G,
+      F41, F62, F02s, F12, F22, F42 5G, F13, F23 5G, F04, F14, F34 5G, F54 5G, F05, F15 5G, F55 5G, F06 5G, F16 5G, F36 5G, F56 5G,
+      J1, J2, J2 (2018), J3, J5, J7, J7 Prime, J7 Pro, J7 Max, J4, J4+, J6, J6+, J8,
+      On5, On7, On Nxt, On Max, C7 Pro, C9 Pro`).map((m) => `Galaxy ${m.replace(/^Galaxy /, '')}`),
+    Vivo: list(`V5, V7, V9, V11, V11 Pro, V15, V15 Pro, V17, V17 Pro, V19, V20, V21, V23, V23 Pro, V25, V25 Pro, V27, V27 Pro,
+      V29, V29 Pro, V30, V30 Pro, V40, V40 Pro, V50, V60, V70, X50, X60, X70 Pro, X80, X90, X100, X100 Pro, X200, X200 Pro, X300, X300 Pro,
+      Y11, Y12, Y15, Y17, Y20, Y21, Y22, Y27, Y28, Y29, Y31, Y56, Y100, Y200, Y300, S1, Z1 Pro, T1, T2, T3, T4, T5x, iQOO series`),
+    Oppo: list(`F1, F3, F5, F7, F9, F9 Pro, F11, F11 Pro, F15, F17, F19, F21 Pro, F23, F25 Pro, F27, F29, F31,
+      Reno, Reno 2, Reno 3 Pro, Reno 4 Pro, Reno 5 Pro, Reno 6, Reno 7, Reno 8, Reno 10, Reno 11, Reno 12, Reno 13, Reno 14, Reno 15, Reno 16,
+      A3s, A5, A5s, A7, A9, A12, A15, A16, A31, A52, A53, A54, A57, A58, A77, A78, A79, K1, K3, K10, K12, K13,
+      Find X, Find X2, Find X8, Find X8 Pro, Find X9, Find X9 Pro, Find N3 Flip, Find N5`),
+    Redmi: list(`Redmi 3S, 4, 4A, 5, 5A, 6, 6A, 7, 7A, 8, 8A, 9, 9A, 9 Power, 10, 10A, 12, 12 5G, 13, 13C, 14C, 15 5G,
+      Note 3, Note 4, Note 5, Note 5 Pro, Note 6 Pro, Note 7, Note 7 Pro, Note 8, Note 8 Pro, Note 9, Note 9 Pro, Note 10, Note 10 Pro,
+      Note 11, Note 11 Pro, Note 12, Note 12 Pro, Note 13, Note 13 Pro, Note 14, Note 14 Pro, Note 15, Note 15 Pro, Note 17, A1, A2, A3, A4 5G, K20, K20 Pro, K50i`)
+      .map((m) => (m.startsWith('Redmi') ? m : `Redmi ${m}`)),
+    Xiaomi: list(`Mi 4i, Mi 5, Mi Max, Mi Max 2, Mi Mix 2, Mi A1, Mi A2, Mi A3, Mi 10, Mi 10T, Mi 11X, Mi 11 Ultra, Mi 11 Lite,
+      Xiaomi 11i, Xiaomi 11T Pro, Xiaomi 12 Pro, Xiaomi 13, Xiaomi 13 Pro, Xiaomi 14, Xiaomi 14 Civi, Xiaomi 14 Ultra,
+      Xiaomi 15, Xiaomi 15 Ultra, Xiaomi 17, Xiaomi 17 Ultra, Poco phones`),
+    Realme: list(`1, 2, 2 Pro, 3, 3 Pro, 5, 5 Pro, 6, 6 Pro, 7, 7 Pro, 8, 8 Pro, 9, 9 Pro, 10, 10 Pro, 11, 11 Pro, 12, 12 Pro, 13, 13 Pro,
+      14, 14 Pro, 15, 15 Pro, 16, 16 Pro, C1, C2, C3, C11, C15, C21, C25, C35, C53, C55, C63, C65, C75,
+      Narzo 10, Narzo 20, Narzo 30, Narzo 50, Narzo 60, Narzo 70, Narzo 80, X, X2 Pro, X3, X7, GT Neo 2, GT Neo 3, GT 6, GT 7 Pro, GT 8 Pro`)
+      .map((m) => `Realme ${m}`),
+    Motorola: list(`Moto E3, E4, E5, E6s, E7, E13, G3, G4, G4 Plus, G5, G5 Plus, G6, G7, G8, G9, G10, G22, G30, G31, G32, G34, G40, G42,
+      G45, G52, G54, G60, G62, G64, G72, G73, G82, G84, G85, G86, G96, X Play, X4, Z, Z2 Play,
+      One Power, One Vision, One Action, Edge 20, Edge 30, Edge 40, Edge 40 Neo, Edge 50 Fusion, Edge 50 Pro, Edge 50 Ultra,
+      Edge 60 Fusion, Edge 60 Pro, Edge 70, Razr 40, Razr 40 Ultra, Razr 50, Razr 50 Ultra, Razr 60, Razr 60 Ultra`),
+    'Google Pixel': list(`1, 1 XL, 2, 2 XL, 3, 3 XL, 3a, 3a XL, 4, 4 XL, 4a, 5, 5a, 6, 6 Pro, 6a, 7, 7 Pro, 7a, Fold,
+      8, 8 Pro, 8a, 9, 9 Pro, 9 Pro XL, 9 Pro Fold, 9a, 10, 10 Pro, 10 Pro XL, 10 Pro Fold, 10a, 11, 11 Pro, 11 Pro XL, 11 Pro Fold`)
+      .map((m) => `Pixel ${m}`),
+    'Other brand': [],
+  };
+})();

@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="New and refurbished iPhones, Android flagships, laptops and MacBooks with trade-in, same-day repair and 0% EMI at VK Mobile Store, India." />
+  <meta name="theme-color" content="#ffffff" />
+  <script>
+    /* Apply saved/system theme before first paint (prevents a white flash in dark mode) */
+    (function () {
+      try {
+        var t = localStorage.getItem('vk_theme');
+        if (t !== 'dark' && t !== 'light') t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+    })();
+  </script>
+  <noscript><style>.reveal{opacity:1!important;transform:none!important}</style></noscript>
+  <title>VK Mobile Store | Buy, Sell &amp; Repair Phones</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%232563eb'/><text x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold' font-size='28'>VK</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- Scroll progress bar -->
+  <div class="scroll-progress" id="scrollProgress"></div>
+
+  <!-- Floating Pill Header -->
+  <header class="site-header" id="siteHeader">
+    <nav class="pill-nav" aria-label="Primary Navigation">
+      <a href="index.html" class="brand-logo" id="brandLogo">
+        <span class="brand-mark">VK</span>
+        <span class="brand-text" id="brandNameText">VK MOBILE STORE</span>
+      </a>
+
+      <ul class="nav-links" id="navLinks">
+        <li><a href="index.html" class="nav-link" data-page="index" aria-current="page">Home</a></li>
+        <li class="has-dropdown">
+          <button type="button" class="nav-link" data-page="buy">Buy <span class="chev">▾</span></button>
+          <div class="dropdown-menu">
+            <a href="buy.html?cat=phones">Phones</a>
+            <a href="buy.html?cat=used">Used devices</a>
+            <a href="buy.html?cat=ipads">Tablets</a>
+            <a href="buy.html?cat=laptop-all">Laptops &amp; MacBooks</a>
+            <a href="buy.html?cat=accessories">Accessories</a>
+            <a href="buy.html">All products</a>
+          </div>
+        </li>
+        <li><a href="sell.html" class="nav-link" data-page="sell">Sell Phone</a></li>
+        <li><a href="repair.html" class="nav-link" data-page="repair">Repair</a></li>
+        <li><a href="reviews.html" class="nav-link" data-page="reviews">Reviews</a></li>
+        <li><a href="contact.html" class="nav-link" data-page="contact">Contact</a></li>
+      </ul>
+
+      <div class="nav-utilities">
+        <select id="currencySelect" class="currency-select" aria-label="Select Currency" title="Switch Currency">
+          <option value="INR">🇮🇳 INR ₹</option>
+          <option value="USD">🇺🇸 USD $</option>
+          <option value="SGD">🇸🇬 SGD S$</option>
+          <option value="AED">🇦🇪 AED</option>
+          <option value="EUR">🇪🇺 EUR €</option>
+          <option value="GBP">🇬🇧 GBP £</option>
+        </select>
+        <button class="util-btn" id="openSearchBtn" aria-label="Search VK Mobile Store" title="Search (Ctrl+K)">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        </button>
+        <button class="util-btn cart-btn" id="openCartBtn" aria-label="Shopping Cart" title="Cart">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+          <span class="badge-count" id="cartCount" hidden>0</span>
+        </button>
+        <button class="util-btn" id="openAccountBtn" aria-label="My Account &amp; Wishlist" title="Account &amp; Wishlist">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        </button>
+        <button class="util-btn" id="themeToggleBtn" aria-label="Switch to dark mode" title="Toggle Dark Mode">
+          <span id="themeIcon">🌙</span>
+        </button>
+        <button class="util-btn mobile-menu-btn" id="mobileMenuBtn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="navLinks">☰</button>
+      </div>
+    </nav>
+  </header>
+
+  <main id="top">
+    <!-- Hero Featured Products Carousel -->
+    <section class="hero-section">
+      <div class="container">
+        <div class="hero-header reveal">
+          <h1>New &amp; Refurbished iPhones in <span class="accent-muted">India</span></h1>
+          <p class="hero-subtitle">
+            Shop new and used iPhones, laptops, MacBooks, Android devices and accessories at
+            <strong>VK Mobile Store</strong> with UPI, Razorpay &amp; 0% No-Cost EMI.
+          </p>
+        </div>
+
+        <div class="hero-carousel-wrap reveal">
+          <div class="hero-carousel-track" id="heroTrack"></div>
+          <button class="carousel-arrow prev" id="heroPrev" aria-label="Previous slide">‹</button>
+          <button class="carousel-arrow next" id="heroNext" aria-label="Next slide">›</button>
+          <div class="hero-dots" id="heroDots"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Service Overview -->
+    <section class="section" id="services">
+      <div class="container">
+        <div class="section-head reveal">
+          <h2>Everything You Need, All in One Place</h2>
+          <p>From brand-new flagships to 70-point tested refurbished tech, trade-ins, and express repairs.</p>
+        </div>
+        <div class="services-grid" id="servicesGrid"></div>
+      </div>
+    </section>
+
+    <!-- Shop by Category -->
+    <section class="section alt-bg" id="categories">
+      <div class="container">
+        <div class="section-head reveal">
+          <h2>Shop by Category</h2>
+          <p>Tap any category to jump straight to curated devices.</p>
+        </div>
+        <div class="categories-grid" id="categoriesGrid"></div>
+      </div>
+    </section>
+
+    <!-- Most Selling Product Carousel -->
+    <section class="section" id="most-selling">
+      <div class="container">
+        <div class="section-head row-between reveal">
+          <div>
+            <h2>Most Selling Products</h2>
+            <p>Includes 0% 3-month No-Cost EMI pricing across major Indian banks &amp; UPI.</p>
+          </div>
+          <div class="carousel-controls inline">
+            <button class="ctrl-btn" data-dir="-1" data-target="mostSellingTrack">←</button>
+            <button class="ctrl-btn" data-dir="1" data-target="mostSellingTrack">→</button>
+          </div>
+        </div>
+        <div class="carousel-viewport">
+          <div class="product-track" id="mostSellingTrack"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Value Proposition -->
+    <section class="section" id="why-vk">
+      <div class="container">
+        <div class="section-head row-between reveal">
+          <div>
+            <h2>A Better Way to Shop for Your Phone</h2>
+            <p>Every device at VK Mobile Store is backed by strict quality checks and transparent local support.</p>
+          </div>
+          <div class="head-actions">
+            <a href="reviews.html" class="btn-ghost">See Google Reviews →</a>
+            <a href="contact.html#store-location" class="btn-outline">Visit Store</a>
+          </div>
+        </div>
+        <div class="value-grid" id="valueGrid"></div>
+      </div>
+    </section>
+
+    <!-- Promo Banners -->
+    <section class="section compact" id="promos">
+      <div class="container">
+        <div class="promos-grid reveal">
+          <div class="promo-card promo-blue tilt-card">
+            <span class="promo-badge">Limited Offer</span>
+            <h3>All Android Tablets, and More – Save Up to 30%!</h3>
+            <p>Work, stream, and sketch for less with certified tablets.</p>
+            <a href="buy.html?cat=ipads" class="btn-primary white" >Shop Tablets →</a>
+          </div>
+          <div class="promo-card promo-dark tilt-card">
+            <span class="promo-badge">Mega Clearance</span>
+            <h3>All Mobile and Laptop Accessories – Save 70%!</h3>
+            <p>MagSafe cases, GaN fast chargers, USB-C hubs &amp; tempered glass.</p>
+            <a href="buy.html?cat=accessories#new-arrivals" class="btn-primary">Shop Accessories →</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer" id="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="brand-logo footer-brand">
+            <span class="brand-mark">VK</span>
+            <span class="brand-text">VK MOBILE STORE</span>
+          </div>
+          <p class="footer-desc">New &amp; refurbished iPhones, Android flagships, laptops, trade-ins, and same-day repairs across India.</p>
+          <p class="footer-uen" id="footerGstin">GSTIN: 29AABCV1234K1Z5</p>
+        </div>
+        <div>
+          <h4>Our Company</h4>
+          <ul>
+            <li><a href="index.html#why-vk">Why VK Mobile Store</a></li>
+            <li><a href="reviews.html">Customer Reviews</a></li>
+            <li><a href="privacy.html">Privacy Policy</a></li>
+            <li><a href="contact.html#store-location">Visit Store</a></li>
+            <li><a href="contact.html#faq">Common Questions</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Quick Links</h4>
+          <ul>
+            <li><a href="buy.html">New Arrivals</a></li>
+            <li><a href="buy.html?cat=used">Used iPhones</a></li>
+            <li><a href="buy.html?cat=laptop-all">Refurbished Laptops</a></li>
+            <li><a href="sell.html">Trade-In</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Corporate &amp; Say Hello!</h4>
+          <ul>
+            <li><a href="index.html#services">Corporate Procurement</a></li>
+            <li><a href="repair.html">Express Repairs</a></li>
+            <li><a id="footerWhatsapp" href="https://wa.me/919876543210" target="_blank" rel="noopener">WhatsApp Support</a></li>
+          </ul>
+          <div class="payment-badges">
+            <span>UPI / GPay</span>
+            <span>PhonePe</span>
+            <span>Razorpay</span>
+            <span>No-Cost EMI</span>
+          </div>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 VK Mobile Store. All rights reserved.</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Floating Compare Bar (New Feature) -->
+  <div class="compare-bar" id="compareBar" hidden>
+    <span id="compareBarText">0 devices selected to compare</span>
+    <div class="compare-bar-actions">
+      <button class="btn-primary small" id="openCompareBtn">Compare Now</button>
+      <button class="btn-ghost small" id="clearCompareBtn">Clear</button>
+    </div>
+  </div>
+
+  <!-- Floating WhatsApp Button -->
+  <a href="https://wa.me/919876543210" id="whatsappFab" target="_blank" rel="noopener" class="whatsapp-fab" aria-label="Chat on WhatsApp" title="WhatsApp VK Mobile Store">
+    💬
+  </a>
+
+  <!-- Search Modal -->
+  <div class="modal-backdrop" id="searchModal" hidden>
+    <div class="modal-card search-modal" role="dialog" aria-modal="true" aria-label="Search products">
+      <div class="modal-head">
+        <input type="search" id="searchInput" placeholder="Search iPhones, Samsung, ThinkPad, MacBook..." autocomplete="off" />
+        <button type="button" aria-label="Close" class="close-btn" data-close="searchModal">✕</button>
+      </div>
+      <div class="search-results" id="searchResults"></div>
+    </div>
+  </div>
+
+  <!-- Quick View Modal -->
+  <div class="modal-backdrop" id="quickViewModal" hidden>
+    <div class="modal-card quick-view-card" role="dialog" aria-modal="true" aria-labelledby="quickViewTitle">
+      <button type="button" aria-label="Close" class="close-btn abs" data-close="quickViewModal">✕</button>
+      <div id="quickViewBody"></div>
+    </div>
+  </div>
+
+  <!-- Compare Modal -->
+  <div class="modal-backdrop" id="compareModal" hidden>
+    <div class="modal-card wide" role="dialog" aria-modal="true" aria-label="Device comparison">
+      <div class="modal-head">
+        <h3>Side-by-Side Device Comparison</h3>
+        <button type="button" aria-label="Close" class="close-btn" data-close="compareModal">✕</button>
+      </div>
+      <div id="compareBody" class="compare-table-wrap"></div>
+    </div>
+  </div>
+
+  <!-- Account / Wishlist Modal -->
+  <div class="modal-backdrop" id="accountModal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-label="Wishlist">
+      <div class="modal-head">
+        <h3>My Account</h3>
+        <button type="button" aria-label="Close" class="close-btn" data-close="accountModal">✕</button>
+      </div>
+      <div id="accountBody" class="account-body"></div>
+    </div>
+  </div>
+
+  <!-- Cart Slide-Over Drawer -->
+  <div class="drawer-backdrop" id="cartDrawer" hidden>
+    <aside class="cart-drawer" role="dialog" aria-modal="true" aria-label="Shopping cart">
+      <div class="modal-head">
+        <h3>Your Cart</h3>
+        <button type="button" aria-label="Close" class="close-btn" data-close="cartDrawer">✕</button>
+      </div>
+      <div class="cart-items" id="cartItems"></div>
+      <div class="cart-footer">
+        <div class="cart-row total">
+          <span>Total</span>
+          <strong id="cartTotal">₹0</strong>
+        </div>
+        <div class="cart-instalment" id="cartInstalment">Or 3 × ₹0/mo (0% No-Cost EMI)</div>
+        <button class="btn-primary full" id="checkoutBtn">Send order on WhatsApp →</button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Hidden Owner Admin Modal (Access via Ctrl+Shift+A or 5x click on VK logo) -->
+  <div class="modal-backdrop" id="adminModal" hidden>
+    <div class="modal-card wide" role="dialog" aria-modal="true" aria-label="Owner admin">
+      <div class="modal-head">
+        <h3>🔒 VK Mobile Store — Owner Admin</h3>
+        <button type="button" aria-label="Close" class="close-btn" data-close="adminModal">✕</button>
+      </div>
+
+      <!-- PIN Lock Gate -->
+      <div id="adminLockScreen" class="admin-lock">
+        <p>Enter your owner password and the 6-digit code from your authenticator app.</p>
+        <div class="admin-pin-row">
+          <input type="password" id="adminPinInput" placeholder="Owner password" autocomplete="current-password" />
+          <input type="text" id="adminCodeInput" inputmode="numeric" maxlength="6" placeholder="6-digit code" autocomplete="one-time-code" aria-label="Authenticator code" />
+          <button class="btn-primary" id="adminUnlockBtn">Unlock</button>
+        </div>
+        <p id="adminPinError" class="admin-error" hidden>Incorrect password.</p>
+      </div>
+
+      <!-- Unlocked Admin Dashboard -->
+      <div id="adminDashboard" hidden>
+        <div class="admin-tabs">
+          <button class="filter-pill active" data-admin-tab="products">Products</button>
+          <button class="filter-pill" data-admin-tab="add">Add / Edit Product</button>
+          <button class="filter-pill" data-admin-tab="slides">Top Cards</button>
+          <button class="filter-pill" data-admin-tab="settings">Store Settings</button>
+          <button class="filter-pill" data-admin-tab="orders">Orders</button>
+          <button class="filter-pill" data-admin-tab="publish">Data</button>
+        </div>
+
+        <div id="adminTabProducts" class="admin-tab-panel">
+          <div id="adminProductList" class="admin-product-list"></div>
+        </div>
+
+        <form id="adminAddForm" class="admin-form" hidden>
+          <div class="admin-form-grid">
+            <label>Product Name *<input type="text" id="admName" required placeholder="e.g. iPhone 16 Plus" /></label>
+            <label>Brand *<input type="text" id="admBrand" required placeholder="e.g. Apple" /></label>
+            <label>Category
+              <select id="admCat">
+                <option value="new-iphones">New iPhones</option>
+                <option value="used-iphones">Used iPhones</option>
+                <option value="android">Android</option>
+                <option value="laptops">Laptops</option>
+                <option value="macbooks">MacBooks</option>
+                <option value="ipads">iPads</option>
+                <option value="accessories">Accessories</option>
+              </select>
+            </label>
+            <label>Price (INR ₹) *<input type="number" id="admPrice" required min="1" placeholder="e.g. 79900" /></label>
+            <label>Condition<input type="text" id="admCond" value="Brand New" /></label>
+            <label>Storage<input type="text" id="admStorage" value="256GB" /></label>
+            <label>Color<input type="text" id="admColor" value="Black" /></label>
+            <label>Battery<input type="text" id="admBattery" value="100%" /></label>
+            <label>Badge<input type="text" id="admBadge" value="New" /></label>
+            <label>Show in Section
+              <select id="admSection">
+                <option value="new-arrivals">New Arrivals</option>
+                <option value="most-selling">Most Selling</option>
+                <option value="used-iphones">Used iPhones</option>
+                <option value="laptops">Refurbished Laptops</option>
+              </select>
+            </label>
+            <label>Image URL (optional)<input type="url" id="admImageUrl" placeholder="https://..." /></label>
+            <label>Or Upload Image<input type="file" id="admImageFile" accept="image/*" /></label>
+          </div>
+          <button type="submit" class="btn-primary">+ Add Product to Store</button>
+        </form>
+
+        <div id="adminSlides" class="admin-form" hidden>
+          <div id="slideList" class="admin-product-list"></div>
+          <form id="slideForm">
+            <div class="admin-form-grid">
+              <label>Title *<input type="text" id="slTitle" required /></label>
+              <label>Small label<input type="text" id="slBadge" /></label>
+              <label>Tagline<input type="text" id="slTagline" /></label>
+              <label>Price (₹, 0 hides it)<input type="number" id="slPrice" min="0" /></label>
+              <label>Points (comma separated)<input type="text" id="slSpecs" /></label>
+              <label>Picture (optional)<input type="file" id="slImage" accept="image/*" /></label>
+            </div>
+            <button type="submit" class="btn-primary" id="slSave">Add card</button>
+            <button type="button" class="btn-outline" id="slCancel">Cancel / new</button>
+          </form>
+          <label class="admin-inline">Change card every <input type="number" id="slSeconds" min="2" max="60" /> seconds</label>
+        </div>
+
+        <div id="adminOrders" class="admin-form" hidden>
+          <div id="adminOrderList" class="admin-product-list"></div>
+        </div>
+
+        <div id="adminPublish" class="admin-form" hidden>
+          <p>Changes save to the online database and show to every visitor.</p>
+          <p>Remove all sample products, top cards and the sample GSTIN so you can add your own.</p>
+          <button type="button" class="admin-del-btn" id="clearDataBtn">Clear all test data</button>
+        </div>
+
+        <form id="adminSettingsForm" class="admin-form" hidden>
+          <div class="admin-form-grid">
+            <label>Store Name<input type="text" id="setStoreName" /></label>
+            <label>Phone / Display<input type="text" id="setPhone" /></label>
+            <label>WhatsApp Digits<input type="text" id="setWhatsapp" placeholder="919876543210" /></label>
+            <label>GSTIN<input type="text" id="setGstin" /></label>
+            <label>Store Address<input type="text" id="setAddress" /></label>
+            <label>Opening Hours<input type="text" id="setHours" /></label>
+            <label>Google Maps Link<input type="url" id="setMaps" /></label>
+            <label>Map pin (latitude, longitude)<input type="text" id="setPinMap" placeholder="31.6340, 74.8723" /></label>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <button type="submit" class="btn-primary">Save Settings</button>
+            <button type="button" class="btn-outline" id="resetCatalogBtn">Reset Default Catalog</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="./data.js"></script>
+  <script src="./boot.js"></script>
+</body>
+</html>
