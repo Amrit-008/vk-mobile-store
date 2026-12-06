@@ -4,7 +4,9 @@
   "private": true,
   "description": "VK Mobile Store - static site plus serverless API (Vercel + Supabase)",
   "scripts": {
-    "test": "node tests/backend.test.js",
-    "2fa": "node make-2fa-secret.js"
+    "test": "node tests/backend.test.js"
+  },
+  "dependencies": {
+    "nodemailer": "^7.0.0"
   }
 }

@@ -65,6 +65,7 @@ module.exports = async (req, res) => {
     return res.status(400).json({ error: 'Invalid request.' });
   } catch (err) {
     console.error('otp', err.message);
+    if (err.code === 'EAUTH' || err.message === 'mail') return res.status(500).json({ error: 'Could not send the email. Please try again later.' });
     return res.status(500).json({ error: 'Something went wrong. Please try again.' });
   }
 };

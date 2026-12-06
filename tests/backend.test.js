@@ -1,7 +1,7 @@
 // Runs the real api/ handlers against an in-memory stand-in for Supabase.
 process.env.SUPABASE_URL = 'https://x.supabase.co'; process.env.SUPABASE_SERVICE_KEY = 'eyJtest';
 process.env.ADMIN_PASSWORD = 'longadminpassword1'; process.env.SESSION_SECRET = 'a'.repeat(40);
-process.env.ADMIN_TOTP_SECRET = 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ';
+process.env.ADMIN_EMAIL = 'owner@example.com';
 const crypto = require('crypto');
 const T = { login_attempts: [], otp_codes: [], users: [], orders: [], store_data: [] };
 const PK = { otp_codes: 'email', users: 'email', store_data: 'key' }; let seq = 1000;
@@ -34,11 +34,7 @@ const call = async (h, method, body, cookie, extra = {}) => {
   return out;
 };
 const A = require('assert'); let n = 0; const t = (name) => console.log(`ok ${++n} ${name}`);
-const totp = (step) => { // same maths as an authenticator app
-  const key = (() => { let b = ''; for (const c of process.env.ADMIN_TOTP_SECRET) b += 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'.indexOf(c).toString(2).padStart(5, '0'); return Buffer.from(b.match(/.{8}/g).map((x) => parseInt(x, 2))); })();
-  const m = Buffer.alloc(8); m.writeBigUInt64BE(BigInt(step)); const h = crypto.createHmac('sha1', key).update(m).digest(); const o = h[19] & 15;
-  return String((h.readUInt32BE(o) & 0x7fffffff) % 1e6).padStart(6, '0');
-};
+const PW = 'longadminpassword1';
 (async () => {
   T.store_data.push({ key: 'products', value: [{ id: 'p1', name: 'iPhone', price: 50000, storage: '256GB', color: 'Black' }] });
   const email = 'Amrit@Example.com';
@@ -57,11 +53,15 @@ const totp = (step) => { // same maths as an authenticator app
   r = await call('orders', 'POST', { items: [{ id: 'p1', qty: 1, price: 1 }] }); A.equal(r.status, 401); t('order needs sign-in');
   r = await call('orders', 'GET', null, cookie); A.equal(r.body.orders.length, 1); t('order history');
   r = await call('orders', 'POST', { items: [{ id: 'p1', qty: 1 }] }, cookie, { origin: 'https://evil.com' }); A.equal(r.status, 403); t('cross-site request blocked');
-  const step = Math.floor(Date.now() / 30000);
-  r = await call('login', 'POST', { password: 'longadminpassword1', code: '000000' }); A.equal(r.status, 401); t('admin: right password, wrong code');
-  r = await call('login', 'POST', { password: 'wrong', code: totp(step) }); A.equal(r.status, 401); t('admin: wrong password, right code');
-  r = await call('login', 'POST', { password: 'longadminpassword1', code: totp(step) }); A.equal(r.status, 200); const token = r.body.token; t('admin: password + code works');
-  r = await call('login', 'POST', { password: 'longadminpassword1', code: totp(step) }); A.equal(r.status, 401); t('admin: same code cannot be reused');
+  r = await call('login', 'POST', { action: 'send', password: 'wrong' }); A.equal(r.status, 401); t('admin: wrong password gets no code');
+  r = await call('login', 'POST', { action: 'send', password: PW }); A.equal(r.status, 200); const acode = r.body.devCode; A.match(acode, /^\d{6}$/); t('admin: code sent to owner email');
+  r = await call('login', 'POST', { password: PW, code: acode === '000000' ? '111111' : '000000' }); A.equal(r.status, 401); t('admin: wrong code rejected');
+  r = await call('login', 'POST', { password: 'wrong', code: acode }); A.equal(r.status, 401); t('admin: right code, wrong password');
+  r = await call('login', 'POST', { password: PW, code: acode, remember: true }); A.equal(r.status, 200); const token = r.body.token; const device = r.body.device; A.ok(device); t('admin: password + emailed code works');
+  r = await call('login', 'POST', { password: PW, code: acode }); A.equal(r.status, 401); t('admin: code cannot be reused');
+  r = await call('login', 'POST', { action: 'send', password: PW, device }); A.ok(r.body.token); t('admin: remembered device skips the code');
+  r = await call('login', 'POST', { action: 'send', password: 'wrong', device }); A.equal(r.status, 401); t('admin: remembered device still needs the password');
+  r = await call('login', 'POST', { action: 'send', password: PW, device: device.slice(0, -2) + 'xx' }); A.ok(!r.body.token); t('admin: forged device token does not work');
   const auth = { authorization: `Bearer ${token}` };
   r = await call('admin-orders', 'POST', { action: 'list' }); A.equal(r.status, 401); t('admin orders need token');
   r = await call('admin-orders', 'POST', { action: 'list' }, '', auth); A.equal(r.body.orders.length, 1); t('admin lists orders');

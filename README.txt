@@ -41,12 +41,18 @@ CUSTOMER SIGN-IN (EMAIL CODE)
 4. Redeploy. Without RESEND_API_KEY, sign-in works only when testing locally (the code is shown on screen);
    on the live site it says email is not set up.
 
-ADMIN TWO-STEP LOGIN (REQUIRED - admin will not open without it)
-1. On your computer run:  node make-2fa-secret.js   (or any random 32 letters/digits from A-Z and 2-7).
-2. Add the printed value in Vercel as  ADMIN_TOTP_SECRET  and redeploy.
-3. In a free authenticator app (Google Authenticator, Microsoft Authenticator, Authy, 2FAS) add an account
-   with "Enter a setup key" and type the same key. Admin login now asks for password + the 6-digit code.
-4. Keep the key somewhere safe. If you lose the phone you can set a new ADMIN_TOTP_SECRET in Vercel.
+ADMIN LOGIN (password + code emailed to you)
+1. In Vercel add  ADMIN_EMAIL  = the email address that should receive your admin login code, and redeploy.
+2. Admin login: enter ADMIN_PASSWORD, click Send code, then type the 6-digit code from that email.
+3. The email needs the sending setup below (Gmail or Resend). Without it admin will not open.
+
+SENDING EMAIL (customer sign-in codes + admin codes) - pick ONE
+A. Free, no domain needed: send from your own Gmail
+   1. Use a Gmail account for the shop. Turn on 2-Step Verification: myaccount.google.com > Security.
+   2. Open myaccount.google.com/apppasswords, create an app password named "VK store", copy the 16 letters.
+   3. In Vercel add  GMAIL_USER  (the Gmail address)  and  GMAIL_APP_PASSWORD  (the 16 letters). Redeploy.
+   Limit: about 500 emails a day. Emails show your Gmail address as the sender.
+B. Later, with your own domain: Resend (RESEND_API_KEY + MAIL_FROM, see CUSTOMER SIGN-IN above).
 
 ORDERS
 Signed-in customers get their order saved (and see it under Account > My orders). Owner: Admin > Orders.

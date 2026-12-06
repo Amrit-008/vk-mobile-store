@@ -6,7 +6,7 @@ const KEY = (process.env.SUPABASE_SERVICE_KEY || '').trim();
 
 const configured = () => Boolean(SUPABASE_URL && KEY);
 const adminReady = () => configured() && (ADMIN_PASSWORD || '').length >= 10 && (SESSION_SECRET || '').length >= 32
-  && b32(process.env.ADMIN_TOTP_SECRET || '').length >= 10;
+  && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(ADMIN_EMAIL);
 
 async function db(path, { headers = {}, ...opts } = {}) {
   const auth = KEY.startsWith('eyJ') ? { Authorization: `Bearer ${KEY}` } : {};
@@ -67,6 +67,12 @@ const setSession = (req, res, token) => {
 };
 // Sends through Resend (resend.com). Returns false when no email service is configured.
 async function sendMail(to, subject, text) {
+  const { GMAIL_USER, GMAIL_APP_PASSWORD } = process.env; // free option: send from your own Gmail, no domain needed
+  if (GMAIL_USER && GMAIL_APP_PASSWORD) {
+    const tx = require('nodemailer').createTransport({ service: 'gmail', auth: { user: GMAIL_USER, pass: GMAIL_APP_PASSWORD.replace(/\s+/g, '') } });
+    await tx.sendMail({ from: `"VK Mobile Store" <${GMAIL_USER}>`, to, subject, text });
+    return true;
+  }
   if (!process.env.RESEND_API_KEY || !process.env.MAIL_FROM) return false;
   const r = await fetch('https://api.resend.com/emails', {
     method: 'POST',
@@ -77,28 +83,6 @@ async function sendMail(to, subject, text) {
   return true;
 }
 
-// ---- admin 2-step login: standard authenticator-app codes (TOTP, RFC 6238) ----
-function b32(str) {
-  const A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
-  let bits = '';
-  for (const c of String(str).toUpperCase().replace(/[^A-Z2-7]/g, '')) bits += A.indexOf(c).toString(2).padStart(5, '0');
-  const out = [];
-  for (let i = 0; i + 8 <= bits.length; i += 8) out.push(parseInt(bits.slice(i, i + 8), 2));
-  return Buffer.from(out);
-}
-function hotp(key, counter) {
-  const msg = Buffer.alloc(8); msg.writeBigUInt64BE(BigInt(counter));
-  const h = crypto.createHmac('sha1', key).update(msg).digest();
-  const o = h[19] & 15;
-  return String((h.readUInt32BE(o) & 0x7fffffff) % 1000000).padStart(6, '0');
-}
-// Returns the matching 30-second step (accepts one step either side for clock drift) or null.
-function totpMatch(code) {
-  const key = b32(process.env.ADMIN_TOTP_SECRET || '');
-  if (key.length < 10 || !/^\d{6}$/.test(code)) return null;
-  const now = Math.floor(Date.now() / 30000);
-  for (const step of [now - 1, now, now + 1]) if (same(hotp(key, step), code)) return step;
-  return null;
-}
+const ADMIN_EMAIL = (process.env.ADMIN_EMAIL || '').trim().toLowerCase();
 
-module.exports = { totpMatch, authReady, devMode, clientIp, sameOrigin, sign, userToken, sessionEmail, setSession, sendMail, explain, SUPABASE_URL, configured, adminReady, db, same, makeToken, isAdmin, ADMIN_PASSWORD };
+module.exports = { ADMIN_EMAIL, authReady, devMode, clientIp, sameOrigin, sign, userToken, sessionEmail, setSession, sendMail, explain, SUPABASE_URL, configured, adminReady, db, same, makeToken, isAdmin, ADMIN_PASSWORD };

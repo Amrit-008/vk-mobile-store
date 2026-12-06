@@ -832,3 +832,6 @@ body::after { /* faint dot grid so the glass has something to blur */
 .legal h2 { margin: 28px 0 8px; font-size: 20px; }
 .legal p, .legal li { color: var(--text-muted); }
 .legal strong { color: var(--text); }
+
+.remember-row { flex: 1 1 100%; display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--text-muted); }
+.remember-row input { width: auto; flex: none; }
