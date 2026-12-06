@@ -8,7 +8,7 @@ and Supabase stores the data. There is no server to rent or look after.
 |---|---|
 | `api/_lib.js` | Shared code: database calls, signed sessions, admin two-step check, email sending |
 | `api/data.js` | Public catalogue (products, top cards, store settings). Owner saves changes here |
-| `api/login.js` | Owner login: password + a code emailed to ADMIN_EMAIL, rate limited |
+| `api/login.js` | Owner login with ADMIN_PASSWORD, rate limited (8 tries per 30 seconds) |
 | `api/upload.js` | Owner photo upload to Supabase Storage |
 | `api/otp.js` | Customer sign-in: send / verify an email code, sign out |
 | `api/me.js` | Customer profile: name, synced wishlist, delete account |
@@ -19,14 +19,14 @@ and Supabase stores the data. There is no server to rent or look after.
 | `tests/backend.test.js` | 22 automatic checks. Run `npm test` |
 
 ## Settings (Vercel > Environment Variables)
-See `.env.example`. Needed: SUPABASE_URL, SUPABASE_SERVICE_KEY, ADMIN_PASSWORD, ADMIN_EMAIL, SESSION_SECRET,
+See `.env.example`. Needed: SUPABASE_URL, SUPABASE_SERVICE_KEY, ADMIN_PASSWORD, SESSION_SECRET,
 plus email sending: either GMAIL_USER + GMAIL_APP_PASSWORD (free, no domain) or RESEND_API_KEY + MAIL_FROM.
 
 ## Set up, in order
 1. Supabase: create a project, open SQL Editor, paste all of `setup.sql`, run.
 2. Gmail: turn on 2-Step Verification, create an app password (myaccount.google.com/apppasswords).
 3. Vercel: import the folder (preset "Other", no build command), add the settings above, deploy.
-4. Admin login sends a 6-digit code to ADMIN_EMAIL.
+4. Admin opens with ADMIN_PASSWORD.
 5. Open `yoursite/#vk-admin`, log in, add your products (orders are saved only for products in the database).
 6. Optional later: your own domain + Resend, in place of Gmail.
 

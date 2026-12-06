@@ -41,12 +41,11 @@ CUSTOMER SIGN-IN (EMAIL CODE)
 4. Redeploy. Without RESEND_API_KEY, sign-in works only when testing locally (the code is shown on screen);
    on the live site it says email is not set up.
 
-ADMIN LOGIN (password + code emailed to you)
-1. In Vercel add  ADMIN_EMAIL  = the email address that should receive your admin login code, and redeploy.
-2. Admin login: enter ADMIN_PASSWORD, click Send code, then type the 6-digit code from that email.
-3. The email needs the sending setup below (Gmail or Resend). Without it admin will not open.
+ADMIN LOGIN
+Admin opens with ADMIN_PASSWORD only (set in Vercel; use 16+ characters). To change it, edit ADMIN_PASSWORD in Vercel and redeploy.
+After 8 wrong tries from one device, login is blocked for 30 seconds.
 
-SENDING EMAIL (customer sign-in codes + admin codes) - pick ONE
+SENDING EMAIL (customer sign-in codes only) - pick ONE
 A. Free, no domain needed: send from your own Gmail
    1. Use a Gmail account for the shop. Turn on 2-Step Verification: myaccount.google.com > Security.
    2. Open myaccount.google.com/apppasswords, create an app password named "VK store", copy the 16 letters.

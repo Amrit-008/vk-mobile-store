@@ -965,18 +965,12 @@
   }
 
   /* ---------- 10. Owner admin panel (client-side only — see notes) ---------- */
-  let adminCodeSent = false;
   function openAdminModal() {
     state.adminUnlocked = false;
     $('#adminLockScreen').hidden = false;
     $('#adminDashboard').hidden = true;
     $('#adminPinError').hidden = true;
     $('#adminPinInput').value = '';
-    $('#adminCodeInput').value = '';
-    $('#adminCodeInput').hidden = true;
-    $('#adminRememberRow').hidden = true;
-    $('#adminUnlockBtn').textContent = store.getRaw('vk_admin_device', '') ? 'Unlock' : 'Send code';
-    adminCodeSent = false;
     openModal('adminModal', '#adminPinInput');
   }
 
@@ -995,24 +989,7 @@
     const err = $('#adminPinError');
     err.hidden = true;
     try {
-      const password = $('#adminPinInput').value;
-      if (!adminCodeSent) { // step 1: password (a remembered device skips the email code)
-        const d = await api('/api/login', { action: 'send', password, device: store.getRaw('vk_admin_device', '') });
-        if (d.token) adminToken = d.token;
-        else {
-          adminCodeSent = true;
-          $('#adminCodeInput').hidden = false;
-          $('#adminRememberRow').hidden = false;
-          $('#adminUnlockBtn').textContent = 'Unlock';
-          $('#adminCodeInput').focus();
-          showToast(d.devCode ? `Test mode: your code is ${d.devCode}` : 'Code sent. Check the owner email.');
-          return;
-        }
-      } else { // step 2: the emailed code
-        const d = await api('/api/login', { password, code: $('#adminCodeInput').value, remember: $('#adminRemember').checked });
-        adminToken = d.token;
-        if (d.device) store.set('vk_admin_device', d.device);
-      }
+      adminToken = (await api('/api/login', { password: $('#adminPinInput').value })).token;
     } catch (e) {
       err.textContent = e.message;
       err.hidden = false;
@@ -1022,21 +999,11 @@
     $('#adminLockScreen').hidden = true;
     $('#adminDashboard').hidden = false;
     $('#adminPinInput').value = '';
-    $('#adminCodeInput').value = '';
     renderAdminProducts();
     loadAdminSettingsForm();
   }
   $('#adminUnlockBtn').addEventListener('click', tryUnlock);
-  const autoUnlock = async () => {
-    if (autoUnlock.busy) return;
-    autoUnlock.busy = true;
-    try { await tryUnlock(); } finally { autoUnlock.busy = false; }
-  };
-  $('#adminCodeInput').addEventListener('input', (e) => {
-    e.target.value = e.target.value.replace(/\D/g, '').slice(0, 6);
-    if (e.target.value.length === 6) autoUnlock();
-  });
-  [$('#adminPinInput'), $('#adminCodeInput')].forEach((el) => el.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); tryUnlock(); } }));
+  $('#adminPinInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); tryUnlock(); } });
 
   const PANELS = { products: '#adminTabProducts', add: '#adminAddForm', slides: '#adminSlides', settings: '#adminSettingsForm', orders: '#adminOrders', publish: '#adminPublish' };
   function showAdminTab(name) {

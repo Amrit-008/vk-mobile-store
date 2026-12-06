@@ -1,7 +1,7 @@
 // Runs the real api/ handlers against an in-memory stand-in for Supabase.
 process.env.SUPABASE_URL = 'https://x.supabase.co'; process.env.SUPABASE_SERVICE_KEY = 'eyJtest';
 process.env.ADMIN_PASSWORD = 'longadminpassword1'; process.env.SESSION_SECRET = 'a'.repeat(40);
-process.env.ADMIN_EMAIL = 'owner@example.com';
+
 const crypto = require('crypto');
 const T = { login_attempts: [], otp_codes: [], users: [], orders: [], store_data: [] };
 const PK = { otp_codes: 'email', users: 'email', store_data: 'key' }; let seq = 1000;
@@ -53,15 +53,11 @@ const PW = 'longadminpassword1';
   r = await call('orders', 'POST', { items: [{ id: 'p1', qty: 1, price: 1 }] }); A.equal(r.status, 401); t('order needs sign-in');
   r = await call('orders', 'GET', null, cookie); A.equal(r.body.orders.length, 1); t('order history');
   r = await call('orders', 'POST', { items: [{ id: 'p1', qty: 1 }] }, cookie, { origin: 'https://evil.com' }); A.equal(r.status, 403); t('cross-site request blocked');
-  r = await call('login', 'POST', { action: 'send', password: 'wrong' }); A.equal(r.status, 401); t('admin: wrong password gets no code');
-  r = await call('login', 'POST', { action: 'send', password: PW }); A.equal(r.status, 200); const acode = r.body.devCode; A.match(acode, /^\d{6}$/); t('admin: code sent to owner email');
-  r = await call('login', 'POST', { password: PW, code: acode === '000000' ? '111111' : '000000' }); A.equal(r.status, 401); t('admin: wrong code rejected');
-  r = await call('login', 'POST', { password: 'wrong', code: acode }); A.equal(r.status, 401); t('admin: right code, wrong password');
-  r = await call('login', 'POST', { password: PW, code: acode, remember: true }); A.equal(r.status, 200); const token = r.body.token; const device = r.body.device; A.ok(device); t('admin: password + emailed code works');
-  r = await call('login', 'POST', { password: PW, code: acode }); A.equal(r.status, 401); t('admin: code cannot be reused');
-  r = await call('login', 'POST', { action: 'send', password: PW, device }); A.ok(r.body.token); t('admin: remembered device skips the code');
-  r = await call('login', 'POST', { action: 'send', password: 'wrong', device }); A.equal(r.status, 401); t('admin: remembered device still needs the password');
-  r = await call('login', 'POST', { action: 'send', password: PW, device: device.slice(0, -2) + 'xx' }); A.ok(!r.body.token); t('admin: forged device token does not work');
+  r = await call('login', 'POST', { password: 'wrong' }); A.equal(r.status, 401); t('admin: wrong password rejected');
+  r = await call('login', 'POST', { password: PW }); A.equal(r.status, 200); const token = r.body.token; A.ok(token); t('admin: password logs in');
+  for (let i = 0; i < 8; i++) await call('login', 'POST', { password: 'wrong' });
+  r = await call('login', 'POST', { password: 'wrong' }); A.equal(r.status, 429); t('admin: 9 wrong tries in 30 seconds are blocked');
+  r = await call('login', 'POST', { password: PW }); A.equal(r.status, 429); t('admin: even the right password waits during the block');
   const auth = { authorization: `Bearer ${token}` };
   r = await call('admin-orders', 'POST', { action: 'list' }); A.equal(r.status, 401); t('admin orders need token');
   r = await call('admin-orders', 'POST', { action: 'list' }, '', auth); A.equal(r.body.orders.length, 1); t('admin lists orders');

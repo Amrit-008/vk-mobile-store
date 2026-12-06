@@ -239,12 +239,10 @@
 
       <!-- PIN Lock Gate -->
       <div id="adminLockScreen" class="admin-lock">
-        <p>Enter your owner password. We will email a 6-digit code to the owner email.</p>
+        <p>Enter your owner password to add or remove products and manage store settings.</p>
         <div class="admin-pin-row">
           <input type="password" id="adminPinInput" placeholder="Owner password" autocomplete="current-password" />
-          <input type="text" id="adminCodeInput" inputmode="numeric" maxlength="6" placeholder="6-digit code from your email" autocomplete="one-time-code" aria-label="Email code" hidden />
-          <label class="remember-row" id="adminRememberRow" hidden><input type="checkbox" id="adminRemember" checked /> Remember this device for 30 days</label>
-          <button class="btn-primary" id="adminUnlockBtn">Send code</button>
+          <button class="btn-primary" id="adminUnlockBtn">Unlock</button>
         </div>
         <p id="adminPinError" class="admin-error" hidden>Incorrect password.</p>
       </div>

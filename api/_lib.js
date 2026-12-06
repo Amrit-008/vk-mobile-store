@@ -6,7 +6,7 @@ const KEY = (process.env.SUPABASE_SERVICE_KEY || '').trim();
 
 const configured = () => Boolean(SUPABASE_URL && KEY);
 const adminReady = () => configured() && (ADMIN_PASSWORD || '').length >= 10 && (SESSION_SECRET || '').length >= 32
-  && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(ADMIN_EMAIL);
+;
 
 async function db(path, { headers = {}, ...opts } = {}) {
   const auth = KEY.startsWith('eyJ') ? { Authorization: `Bearer ${KEY}` } : {};
@@ -83,6 +83,4 @@ async function sendMail(to, subject, text) {
   return true;
 }
 
-const ADMIN_EMAIL = (process.env.ADMIN_EMAIL || '').trim().toLowerCase();
-
-module.exports = { ADMIN_EMAIL, authReady, devMode, clientIp, sameOrigin, sign, userToken, sessionEmail, setSession, sendMail, explain, SUPABASE_URL, configured, adminReady, db, same, makeToken, isAdmin, ADMIN_PASSWORD };
+module.exports = { authReady, devMode, clientIp, sameOrigin, sign, userToken, sessionEmail, setSession, sendMail, explain, SUPABASE_URL, configured, adminReady, db, same, makeToken, isAdmin, ADMIN_PASSWORD };
