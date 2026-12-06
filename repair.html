@@ -305,10 +305,19 @@
               </select>
             </label>
             <label>Price (INR ₹) *<input type="number" id="admPrice" required min="1" placeholder="e.g. 79900" /></label>
-            <label>Condition<input type="text" id="admCond" value="Brand New" /></label>
-            <label>Storage<input type="text" id="admStorage" value="256GB" /></label>
+            <label>Stock (units in hand) *<input type="number" id="admStock" required min="0" step="1" value="1" placeholder="e.g. 5" /></label>
+            <label>Condition
+              <select id="admCondType">
+                <option>Brand New</option>
+                <option>Open Box</option>
+                <option>Refurbished</option>
+                <option>Used</option>
+              </select>
+            </label>
+            <label>Condition details (optional)<input type="text" id="admCondDetail" placeholder="e.g. 99% · Grade A" /></label>
+            <label id="admStorageWrap">Storage<input type="text" id="admStorage" value="256GB" /></label>
             <label>Color<input type="text" id="admColor" value="Black" /></label>
-            <label>Battery<input type="text" id="admBattery" value="100%" /></label>
+            <label id="admBatteryWrap">Battery<input type="text" id="admBattery" value="100%" /></label>
             <label>Badge<input type="text" id="admBadge" value="New" /></label>
             <label>Show in Section
               <select id="admSection">

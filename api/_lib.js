@@ -83,4 +83,32 @@ async function sendMail(to, subject, text) {
   return true;
 }
 
-module.exports = { authReady, devMode, clientIp, sameOrigin, sign, userToken, sessionEmail, setSession, sendMail, explain, SUPABASE_URL, configured, adminReady, db, same, makeToken, isAdmin, ADMIN_PASSWORD };
+// ---- stock ----
+// stock is optional on a product: a number means "units in hand", anything else means "not tracked".
+const hasStock = (p) => Boolean(p) && p.stock !== undefined && p.stock !== null && p.stock !== '' && Number.isFinite(Number(p.stock));
+// Read-change-write on the catalogue. fn(catalog) returns { changed, value, result }. If the owner (or another
+// order) saved in between, the write is refused by the database and we retry on fresh data.
+async function updateCatalog(fn) {
+  for (let i = 0; i < 5; i++) {
+    const [row] = await db('/rest/v1/store_data?select=value,updated_at&key=eq.products');
+    const out = fn(Array.isArray(row?.value) ? row.value : []);
+    if (!out.changed) return out.result;
+    const saved = await db(`/rest/v1/store_data?key=eq.products&updated_at=eq.${encodeURIComponent(row.updated_at)}`, {
+      method: 'PATCH', headers: { 'Content-Type': 'application/json', Prefer: 'return=representation' },
+      body: JSON.stringify({ value: out.value, updated_at: new Date().toISOString() }),
+    });
+    if (Array.isArray(saved) && saved.length) return out.result;
+  }
+  throw Object.assign(new Error('conflict'), { conflict: true });
+}
+// sign +1 puts units back (order cancelled / failed), -1 takes them out again.
+const adjustStock = (items, sign) => updateCatalog((catalog) => {
+  const next = catalog.map((p) => ({ ...p })); let changed = false;
+  for (const it of items) {
+    const p = next.find((x) => x.id === it.id);
+    if (hasStock(p)) { p.stock = Math.max(0, Math.floor(Number(p.stock)) + sign * it.qty); changed = true; }
+  }
+  return { changed, value: next, result: null };
+});
+
+module.exports = { hasStock, updateCatalog, adjustStock, authReady, devMode, clientIp, sameOrigin, sign, userToken, sessionEmail, setSession, sendMail, explain, SUPABASE_URL, configured, adminReady, db, same, makeToken, isAdmin, ADMIN_PASSWORD };

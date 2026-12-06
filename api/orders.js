@@ -1,5 +1,5 @@
 // Customer orders. GET: my orders. POST { items: [{ id, qty }] }: place an order (prices come from the server catalog).
-const { authReady, sameOrigin, db, sessionEmail } = require('./_lib');
+const { authReady, sameOrigin, db, sessionEmail, hasStock, updateCatalog, adjustStock } = require('./_lib');
 const enc = encodeURIComponent;
 
 module.exports = async (req, res) => {
@@ -18,22 +18,41 @@ module.exports = async (req, res) => {
     if ((await db(`/rest/v1/orders?select=no&user_email=eq.${enc(email)}&created_at=gte.${enc(since)}&limit=10`)).length >= 10) {
       return res.status(429).json({ error: 'Too many orders in the last hour.' });
     }
-    const [row] = await db('/rest/v1/store_data?select=value&key=eq.products');
-    const catalog = Array.isArray(row?.value) ? row.value : [];
-    if (!catalog.length) return res.status(409).json({ error: 'The online catalogue is not set up yet.' });
-    const items = []; let total = 0;
-    for (const c of (Array.isArray(req.body?.items) ? req.body.items : []).slice(0, 30)) {
-      const p = catalog.find((x) => x.id === c?.id);
-      const qty = Math.floor(Number(c?.qty));
-      if (!p || !(qty >= 1 && qty <= 10)) continue;
-      items.push({ id: p.id, name: p.name, price: p.price, qty, storage: p.storage, color: p.color });
-      total += p.price * qty;
+    const wanted = (Array.isArray(req.body?.items) ? req.body.items : []).slice(0, 30)
+      .map((c) => ({ id: c?.id, qty: Math.floor(Number(c?.qty)) }));
+    let got;
+    try {
+      // Take the units out of stock in the same step that prices the order, so two customers cannot both get the last one.
+      got = await updateCatalog((catalog) => {
+        if (!catalog.length) return { changed: false, result: { empty: true } };
+        const next = catalog.map((p) => ({ ...p })); const items = []; let changed = false;
+        for (const c of wanted) {
+          const p = next.find((x) => x.id === c.id);
+          let qty = c.qty;
+          if (!p || !(qty >= 1 && qty <= 10)) continue;
+          if (hasStock(p)) {
+            const left = Math.floor(Number(p.stock));
+            if (left < 1) continue;
+            qty = Math.min(qty, left); p.stock = left - qty; changed = true;
+          }
+          items.push({ id: p.id, name: p.name, price: p.price, qty, storage: p.category === 'accessories' ? '' : p.storage, color: p.color });
+        }
+        return { changed, value: next, result: { items } };
+      });
+    } catch (err) {
+      if (err.conflict) return res.status(409).json({ error: 'The shop was updating. Please try again.' });
+      throw err;
     }
+    if (got.empty) return res.status(409).json({ error: 'The online catalogue is not set up yet.' });
+    const items = got.items; const total = items.reduce((n, i) => n + i.price * i.qty, 0);
     if (!items.length) return res.status(400).json({ error: 'Those items are no longer available.' });
-    const [o] = await db('/rest/v1/orders', {
-      method: 'POST', headers: { 'Content-Type': 'application/json', Prefer: 'return=representation' },
-      body: JSON.stringify({ user_email: email, items, total }),
-    });
+    let o;
+    try {
+      [o] = await db('/rest/v1/orders', {
+        method: 'POST', headers: { 'Content-Type': 'application/json', Prefer: 'return=representation' },
+        body: JSON.stringify({ user_email: email, items, total }),
+      });
+    } catch (err) { await adjustStock(items, 1).catch(() => {}); throw err; } // order not saved: give the units back
     return res.status(200).json({ order: { no: o.no, items, total, status: o.status, created_at: o.created_at } });
   } catch (err) {
     console.error('orders', err.message);

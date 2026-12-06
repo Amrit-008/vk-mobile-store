@@ -74,10 +74,29 @@
 
   const findProduct = (id) => state.products.find((p) => p.id === id);
 
+  /* Stock: a number = units in hand; no number = not tracked (treated as available, no limit). */
+  const stockOf = (p) => (p && p.stock !== undefined && p.stock !== null && p.stock !== '' && Number.isFinite(Number(p.stock)) ? Math.max(0, Math.floor(Number(p.stock))) : null);
+  const maxQty = (p) => { const s = stockOf(p); return s === null ? 10 : Math.min(10, s); };
+  const outOfStock = (p) => stockOf(p) === 0;
+  function stockLabel(p) {
+    const s = stockOf(p);
+    if (s === null) return '';
+    if (s === 0) return '<div class="product-stock out">Out of stock</div>';
+    if (s <= 3) return `<div class="product-stock low">Only ${s} left</div>`;
+    return '<div class="product-stock in">In stock</div>';
+  }
+  /* Phone cases, chargers etc. have no storage size. */
+  const storageOf = (p) => (p.category === 'accessories' ? '' : (p.storage || ''));
+  const batteryOf = (p) => (p.category === 'accessories' ? '' : (p.battery || ''));
+  /* 0% EMI only makes sense on bigger purchases. */
+  const EMI_MIN = 10000;
+  const hasEmi = (p) => p.price >= EMI_MIN;
+
   // Drop cart / wishlist entries that point at products that no longer exist.
   state.cart = (store.getJSON('vk_cart', []) || [])
     .filter((c) => c && findProduct(c.id) && Number(c.qty) >= 1)
-    .map((c) => ({ id: c.id, qty: Math.min(10, Math.floor(Number(c.qty))) }));
+    .map((c) => ({ id: c.id, qty: Math.min(maxQty(findProduct(c.id)), Math.floor(Number(c.qty))) }))
+    .filter((c) => c.qty >= 1);
   state.wishlist = (store.getJSON('vk_wish', []) || []).filter((id) => findProduct(id));
 
   const saveCart = () => store.set('vk_cart', state.cart);
@@ -427,13 +446,14 @@
           </div>
           <div class="product-thumb" role="button" tabindex="0" aria-label="Quick view ${esc(p.name)}" data-quick="${esc(p.id)}">${productThumbContent(p)}</div>
           <h3 class="product-title" role="button" tabindex="0" data-quick="${esc(p.id)}">${esc(p.name)}</h3>
-          <div class="product-meta">${esc(p.condition)} · ${esc(p.storage)}</div>
+          <div class="product-meta">${[p.condition, storageOf(p)].filter(Boolean).map(esc).join(' · ')}</div>
+          ${stockLabel(p)}
         </div>
         <div>
           <div class="product-price">${formatPrice(p.price)}</div>
-          <div class="product-inst">or 3 × ${formatPrice(inst)}/mo (0% EMI)</div>
+          ${hasEmi(p) ? `<div class="product-inst">or 3 × ${formatPrice(inst)}/mo (0% EMI)</div>` : '<div class="product-inst" aria-hidden="true">&nbsp;</div>'}
           <div class="product-actions">
-            <button type="button" class="btn-primary" data-add="${esc(p.id)}">Add to Cart</button>
+            <button type="button" class="btn-primary" data-add="${esc(p.id)}"${outOfStock(p) ? ' disabled' : ''}>${outOfStock(p) ? 'Out of stock' : 'Add to Cart'}</button>
             <button type="button" class="compare-toggle ${compared ? 'active' : ''}" data-compare="${esc(p.id)}"
               aria-pressed="${compared}" aria-label="Compare ${esc(p.name)}" title="Compare">⇄</button>
           </div>
@@ -442,7 +462,7 @@
   }
 
   /* Used section: anything whose condition says used / refurbished / pre-owned */
-  const isUsed = (p) => p.category === 'used-iphones' || /used|refurb|pre-?owned|second/i.test(p.condition);
+  const isUsed = (p) => p.category === 'used-iphones' || /^\s*(refurbished|used|pre-?owned|second[- ]?hand)\b/i.test(p.condition || '');
   function usedTypeOf(p) {
     if (p.category === 'ipads' || /\b(ipad|tab|tablet|pad)\b/i.test(p.name)) return 'tablet';
     if (p.category === 'laptops' || p.category === 'macbooks') return 'laptop';
@@ -578,8 +598,10 @@
   function addToCart(id) {
     const prod = findProduct(id);
     if (!prod) return;
+    if (outOfStock(prod)) { showToast(`${prod.name} is out of stock.`); return; }
     const existing = state.cart.find((c) => c.id === id);
     if (existing) {
+      if (existing.qty >= maxQty(prod) && maxQty(prod) < 10) { showToast(`Only ${maxQty(prod)} in stock.`); return; }
       if (existing.qty >= 10) { showToast('Max 10 units per device — WhatsApp us for bulk orders.'); return; }
       existing.qty += 1;
     } else state.cart.push({ id, qty: 1 });
@@ -647,10 +669,11 @@
       ${imgHtml}
       <span class="pill-tag">${esc(p.brand)} · ${esc(p.badge)}</span>
       <h2 class="qv-title" id="quickViewTitle">${esc(p.name)}</h2>
-      <p class="qv-meta">${esc(p.condition)} · ${esc(p.storage)} · ${esc(p.color)} · Battery: ${esc(p.battery)}</p>
+      <p class="qv-meta">${[p.condition, storageOf(p), p.color, batteryOf(p) && `Battery: ${batteryOf(p)}`].filter(Boolean).map(esc).join(' · ')}</p>
+      ${stockLabel(p)}
       <div class="qv-price">${formatPrice(p.price)}</div>
-      <p class="qv-emi">Pay 3 × ${formatPrice(Math.round(p.price / 3))}/mo (0% No-Cost EMI)</p>
-      <button type="button" class="btn-primary full" data-add="${esc(p.id)}">Add to Cart →</button>
+      ${hasEmi(p) ? `<p class="qv-emi">Pay 3 × ${formatPrice(Math.round(p.price / 3))}/mo (0% No-Cost EMI)</p>` : ''}
+      <button type="button" class="btn-primary full" data-add="${esc(p.id)}"${outOfStock(p) ? ' disabled' : ''}>${outOfStock(p) ? 'Out of stock' : 'Add to Cart →'}</button>
     `;
     openModal('quickViewModal');
   }
@@ -678,10 +701,10 @@
         <tbody>
           ${row('Price', (p) => `<strong>${formatPrice(p.price)}</strong>`)}
           ${row('Condition', (p) => esc(p.condition))}
-          ${row('Storage', (p) => esc(p.storage))}
+          ${row('Storage', (p) => esc(storageOf(p) || '—'))}
           ${row('Colour', (p) => esc(p.color))}
-          ${row('Battery', (p) => esc(p.battery))}
-          ${row('3-Mo EMI', (p) => `${formatPrice(Math.round(p.price / 3))}/mo`)}
+          ${row('Battery', (p) => esc(batteryOf(p) || '—'))}
+          ${row('3-Mo EMI', (p) => (hasEmi(p) ? `${formatPrice(Math.round(p.price / 3))}/mo` : '—'))}
         </tbody>
       </table>`;
   }
@@ -724,7 +747,9 @@
     if (qtyBtn) {
       const item = state.cart.find((c) => c.id === qtyBtn.dataset.cid);
       if (item) {
-        item.qty = Math.min(10, item.qty + Number(qtyBtn.dataset.qty));
+        const cap = maxQty(findProduct(item.id));
+        if (Number(qtyBtn.dataset.qty) > 0 && item.qty >= cap && cap < 10) showToast(`Only ${cap} in stock.`);
+        item.qty = Math.min(cap, item.qty + Number(qtyBtn.dataset.qty));
         if (item.qty <= 0) state.cart = state.cart.filter((c) => c !== item);
         saveCart();
         renderCart();
@@ -905,16 +930,19 @@
     } else showToast('Tip: sign in to keep track of your orders.');
     const rows = order
       ? order.items
-      : state.cart.map((c) => { const p = findProduct(c.id); return p && { name: p.name, storage: p.storage, color: p.color, qty: c.qty, price: p.price }; }).filter(Boolean);
+      : state.cart.map((c) => { const p = findProduct(c.id); return p && { name: p.name, storage: storageOf(p), color: p.color, qty: c.qty, price: p.price }; }).filter(Boolean);
     const total = rows.reduce((sum, r) => sum + r.price * r.qty, 0);
     const msg = [
       `Hi ${state.settings.name}, I'd like to order${order ? ` (Order VK-${order.no})` : ''}:`,
       auth.user ? `Customer: ${[auth.user.name, auth.user.email].filter(Boolean).join(' · ')}` : '',
-      ...rows.map((r) => `• ${r.name} (${r.storage}, ${r.color}) × ${r.qty} — ${formatInr(r.price * r.qty)}`),
+      ...rows.map((r) => `• ${r.name} (${[r.storage, r.color].filter(Boolean).join(', ')}) × ${r.qty} — ${formatInr(r.price * r.qty)}`),
       `Total: ${formatInr(total)}`,
       'Please confirm availability and payment options (UPI / card / EMI).',
     ].filter(Boolean).join('\n');
-    if (order) { state.cart = []; saveCart(); closeModal('cartDrawer'); loadOrders(); }
+    if (order) {
+      order.items.forEach((i) => { const p = findProduct(i.id); if (p && stockOf(p) !== null) p.stock = Math.max(0, stockOf(p) - i.qty); });
+      state.cart = []; saveCart(); closeModal('cartDrawer'); loadOrders(); renderCarousels();
+    }
     renderCart();
     const url = `https://wa.me/${encodeURIComponent(state.settings.whatsapp)}?text=${encodeURIComponent(msg)}`;
     if (!window.open(url, '_blank', 'noopener')) location.href = url;
@@ -985,6 +1013,15 @@
   if (location.hash === '#vk-admin') openAdminModal();
   window.addEventListener('hashchange', () => { if (location.hash === '#vk-admin') openAdminModal(); });
 
+  /* Customers' orders change stock on the server, so the owner's page must start from the latest list. */
+  async function syncCatalogFromServer() {
+    await saveQueue; // let our own unsaved changes reach the server first
+    try {
+      const res = await fetch('/api/data', { cache: 'no-store' });
+      const d = res.ok ? await res.json() : null;
+      if (d && Array.isArray(d.products)) { state.products = d.products; refreshCatalog(); renderAdminProducts(); }
+    } catch { /* offline or no database: keep what we have */ }
+  }
   async function tryUnlock() {
     const err = $('#adminPinError');
     err.hidden = true;
@@ -1001,6 +1038,7 @@
     $('#adminPinInput').value = '';
     renderAdminProducts();
     loadAdminSettingsForm();
+    syncCatalogFromServer();
   }
   $('#adminUnlockBtn').addEventListener('click', tryUnlock);
   $('#adminPinInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); tryUnlock(); } });
@@ -1012,6 +1050,7 @@
     if (name === 'settings') loadAdminSettingsForm();
     if (name === 'slides') renderSlideList();
     if (name === 'orders') loadAdminOrders();
+    if (name === 'products') syncCatalogFromServer();
   }
   $$('[data-admin-tab]').forEach((tab) => tab.addEventListener('click', () => {
     if (tab.dataset.adminTab === 'add') editProduct(null);
@@ -1019,15 +1058,37 @@
   }));
 
   let editingId = null;
-  const PRODUCT_FIELDS = { admName: 'name', admBrand: 'brand', admCat: 'category', admPrice: 'price', admCond: 'condition', admStorage: 'storage', admColor: 'color', admBattery: 'battery', admBadge: 'badge' };
+  const PRODUCT_FIELDS = { admName: 'name', admBrand: 'brand', admCat: 'category', admPrice: 'price', admStorage: 'storage', admStock: 'stock', admColor: 'color', admBattery: 'battery', admBadge: 'badge' };
   function editProduct(p) {
     $('#adminAddForm').reset();
     editingId = p ? p.id : null;
     $('#adminAddForm button[type=submit]').textContent = p ? 'Save changes' : '+ Add Product to Store';
     if (!p) return;
-    Object.entries(PRODUCT_FIELDS).forEach(([id, key]) => { $(`#${id}`).value = p[key]; });
-    $('#admSection').value = (p.sections || [])[0] || 'new-arrivals';
+    Object.entries(PRODUCT_FIELDS).forEach(([id, key]) => { $(`#${id}`).value = p[key] ?? ''; });
+    const [kind, ...rest] = String(p.condition || '').split(' · ');
+    const known = [...$('#admCondType').options].find((o) => o.value.toLowerCase() === kind.trim().toLowerCase());
+    $('#admCondType').value = known ? known.value : 'Brand New';
+    $('#admCondDetail').value = known ? rest.join(' · ') : String(p.condition || '');
+    $('#admSection').dataset.want = (p.sections || [])[0] || '';
+    syncAdminCategory();
   }
+  /* Accessories (cases, chargers...) have no storage size or battery, so hide those fields for them.
+     The "Show in Section" list only offers sections that fit the category. */
+  const SECTION_LABEL = { 'new-arrivals': 'New Arrivals', 'most-selling': 'Most Selling', 'used-iphones': 'Used iPhones', laptops: 'Refurbished Laptops' };
+  const sectionsFor = (cat) => (cat === 'used-iphones' ? ['new-arrivals', 'most-selling', 'used-iphones'] : cat === 'laptops' ? ['new-arrivals', 'laptops'] : ['new-arrivals', 'most-selling']);
+  function syncAdminCategory() {
+    const cat = $('#admCat').value;
+    $('#admStorageWrap').hidden = cat === 'accessories';
+    $('#admBatteryWrap').hidden = cat === 'accessories';
+    const sel = $('#admSection');
+    const prev = 'want' in sel.dataset ? sel.dataset.want : sel.value;
+    delete sel.dataset.want;
+    const allowed = sectionsFor(cat);
+    sel.replaceChildren(...allowed.map((k) => new Option(SECTION_LABEL[k], k)), new Option('Not on homepage', ''));
+    sel.value = allowed.includes(prev) || prev === '' ? prev : allowed[0];
+  }
+  $('#admCat').addEventListener('change', syncAdminCategory);
+  $('#adminAddForm').addEventListener('reset', () => setTimeout(syncAdminCategory));
 
   let editingSlide = -1;
   function saveSlides(next) {
@@ -1106,12 +1167,26 @@
     showToast('Test data cleared. Now add your own, then publish.');
   });
 
+  function stockSummaryHTML() {
+    const groups = CATEGORIES.map((c) => {
+      const items = state.products.filter((p) => p.category === c.id);
+      return { label: c.label, models: items.length, units: items.reduce((n, p) => n + (stockOf(p) || 0), 0) };
+    }).filter((g) => g.models);
+    if (!groups.length) return '';
+    const total = groups.reduce((n, g) => n + g.units, 0);
+    const out = state.products.filter(outOfStock).length;
+    return `<div class="stock-summary">
+      <strong>Stock in hand: ${total} units</strong>${out ? ` · <span class="stock-out-note">${out} out of stock</span>` : ''}
+      <div class="cart-item-sub">${groups.map((g) => `${esc(g.label)}: ${g.units}`).join(' · ')}</div>
+    </div>`;
+  }
+
   function renderAdminProducts() {
-    $('#adminProductList').innerHTML = state.products.map((p) => `
+    $('#adminProductList').innerHTML = stockSummaryHTML() + state.products.map((p) => `
       <div class="admin-product-row">
         <div>
           <strong>${esc(p.name)}</strong>
-          <div class="cart-item-sub">${esc(p.brand)} · ${esc(p.category)} · ${formatPrice(p.price)} ${p.image ? '· 🖼️' : ''}</div>
+          <div class="cart-item-sub">${esc(p.brand)} · ${esc(p.category)} · ${formatPrice(p.price)} · ${stockOf(p) === null ? 'Stock: not set' : `Stock: ${stockOf(p)}`} ${p.image ? '· 🖼️' : ''}</div>
         </div>
         <div class="admin-row-actions">
           <label class="admin-img-btn" title="Upload product image">
@@ -1192,6 +1267,13 @@
     const form = e.target;
     const price = Number($('#admPrice').value);
     if (!Number.isFinite(price) || price <= 0) { showToast('Enter a valid price.'); return; }
+    const condType = $('#admCondType').value;
+    const condition = [condType, $('#admCondDetail').value.trim()].filter(Boolean).join(' · ');
+    if ($('#admCat').value === 'used-iphones' && condType === 'Brand New') { showToast('Used iPhones must be marked Refurbished or Used, not Brand New.'); return; }
+    const nameKey = $('#admName').value.trim().toLowerCase();
+    if (state.products.some((p) => p.id !== editingId && p.name.trim().toLowerCase() === nameKey)) { showToast('A product with this name already exists. Edit that one instead.'); return; }
+    const stock = Number($('#admStock').value);
+    if ($('#admStock').value.trim() === '' || !Number.isInteger(stock) || stock < 0) { showToast('Enter how many units you have in stock (0 or more).'); return; }
 
     let image = '';
     try {
@@ -1210,19 +1292,21 @@
       brand: $('#admBrand').value.trim(),
       category: $('#admCat').value,
       price: Math.round(price),
-      condition: $('#admCond').value.trim() || 'Brand New',
-      storage: $('#admStorage').value.trim() || '256GB',
+      condition,
+      storage: $('#admCat').value === 'accessories' ? '' : ($('#admStorage').value.trim() || '256GB'),
+      stock,
       color: $('#admColor').value.trim() || 'Black',
-      battery: $('#admBattery').value.trim() || '100%',
+      battery: $('#admCat').value === 'accessories' ? '' : ($('#admBattery').value.trim() || '100%'),
       badge: $('#admBadge').value.trim() || 'New',
-      sections: [$('#admSection').value],
+      sections: $('#admSection').value ? [$('#admSection').value] : [],
       image,
     };
+    await syncCatalogFromServer();
     const old = editingId && findProduct(editingId);
     if (old) {
       newProd.id = old.id;
       newProd.image = image || old.image || '';
-      newProd.sections = (old.sections || [])[0] === $('#admSection').value || !(old.sections || []).length ? old.sections : newProd.sections;
+      if ((old.sections || [])[0] === (newProd.sections[0] || undefined)) newProd.sections = old.sections;
     }
     if (commitCatalog(() => {
       if (old) state.products = state.products.map((p) => (p.id === old.id ? newProd : p));

@@ -24,7 +24,7 @@ global.fetch = async (url, o = {}) => {
     if (t === 'users') Object.assign(r, { name: '', wishlist: [] });
     rows.push(r); return prefer.includes('representation') ? ok([r], 201) : ok(undefined, 201);
   }
-  if (m === 'PATCH') { rows.filter(pass).forEach((r) => Object.assign(r, body)); return ok(undefined, 204); }
+  if (m === 'PATCH') { const hit = rows.filter(pass); hit.forEach((r) => Object.assign(r, body)); return prefer.includes('representation') ? ok(hit) : ok(undefined, 204); }
   if (m === 'DELETE') { const hit = rows.filter(pass); T[t] = rows.filter((r) => !hit.includes(r)); return ok(prefer.includes('representation') ? hit : undefined); }
 };
 const call = async (h, method, body, cookie, extra = {}) => {
@@ -50,6 +50,11 @@ const PW = 'longadminpassword1';
   r = await call('me', 'GET', null, cookie.slice(0, -3) + 'abc'); A.equal(r.body.user, null); t('tampered cookie rejected');
   r = await call('me', 'POST', { name: 'Amrit', wishlist: ['p1', 'p1', 5] }, cookie); A.deepEqual(r.body.user.wishlist, ['p1']); A.equal(r.body.user.name, 'Amrit'); t('name + wishlist saved');
   r = await call('orders', 'POST', { items: [{ id: 'p1', qty: 2 }, { id: 'nope', qty: 1 }, { id: 'p1', qty: 99 }] }, cookie); A.equal(r.body.order.total, 100000); A.equal(r.body.order.no, 1001); t('order priced by server, bad items ignored');
+  T.store_data[0].value.push({ id: 'p2', name: 'Case', category: 'accessories', price: 500, storage: 'x', stock: 2 }, { id: 'p3', name: 'Gone', price: 900, stock: 0 });
+  r = await call('orders', 'POST', { items: [{ id: 'p2', qty: 5 }, { id: 'p3', qty: 1 }] }, cookie); A.equal(r.body.order.items.length, 1); A.equal(r.body.order.items[0].qty, 2); A.equal(r.body.order.items[0].storage, ''); A.equal(r.body.order.total, 1000); t('order capped by stock, sold-out skipped, no storage on accessories');
+  A.equal(T.store_data[0].value.find((x) => x.id === 'p2').stock, 0); t('order takes the units out of stock');
+  r = await call('orders', 'POST', { items: [{ id: 'p2', qty: 1 }] }, cookie); A.equal(r.status, 400); t('second customer cannot buy the last units');
+  T.orders.pop(); T.store_data[0].value.find((x) => x.id === 'p2').stock = 0;
   r = await call('orders', 'POST', { items: [{ id: 'p1', qty: 1, price: 1 }] }); A.equal(r.status, 401); t('order needs sign-in');
   r = await call('orders', 'GET', null, cookie); A.equal(r.body.orders.length, 1); t('order history');
   r = await call('orders', 'POST', { items: [{ id: 'p1', qty: 1 }] }, cookie, { origin: 'https://evil.com' }); A.equal(r.status, 403); t('cross-site request blocked');
@@ -63,6 +68,16 @@ const PW = 'longadminpassword1';
   r = await call('admin-orders', 'POST', { action: 'list' }, '', auth); A.equal(r.body.orders.length, 1); t('admin lists orders');
   r = await call('admin-orders', 'POST', { action: 'status', id: 1001, status: 'shipped' }, '', auth); A.equal(r.status, 200);
   r = await call('orders', 'GET', null, cookie); A.equal(r.body.orders[0].status, 'shipped'); t('status change reaches customer');
+  T.orders.push({ no: 5000, items: [{ id: 'p2', qty: 2 }], status: 'placed', total: 1000, user_email: 'x', created_at: new Date().toISOString() });
+  r = await call('admin-orders', 'POST', { action: 'status', id: 5000, status: 'cancelled' }, '', auth); A.equal(r.status, 200); A.equal(T.store_data[0].value.find((x) => x.id === 'p2').stock, 2); t('cancelling an order puts stock back');
+  r = await call('admin-orders', 'POST', { action: 'status', id: 5000, status: 'cancelled' }, '', auth); A.equal(T.store_data[0].value.find((x) => x.id === 'p2').stock, 2); t('cancelling twice does not add stock twice');
+  T.orders.pop();
+  const good = { id: 'a', name: 'X', category: 'android', price: 100, stock: 3 };
+  for (const [label, bad] of [['negative price', { price: -5 }], ['fractional stock', { stock: 1.5 }], ['negative stock', { stock: -1 }], ['unknown category', { category: 'cars' }], ['no name', { name: '' }]]) {
+    r = await call('data', 'POST', { key: 'products', value: [{ ...good, ...bad }] }, '', auth); A.equal(r.status, 400); t(`server refuses ${label}`);
+  }
+  r = await call('data', 'POST', { key: 'products', value: [good, { ...good }] }, '', auth); A.equal(r.status, 400); t('server refuses duplicate ids');
+  r = await call('data', 'POST', { key: 'products', value: [good] }, '', auth); A.equal(r.status, 200); t('server accepts a good product');
   r = await call('me', 'POST', { delete: true }, cookie); A.equal(r.body.user, null); A.equal(T.users.length, 0); A.equal(T.orders.length, 1); t('delete account keeps order records');
   console.log(`\nall ${n} checks passed`);
 })().catch((e) => { console.error('FAILED:', e.message); process.exit(1); });

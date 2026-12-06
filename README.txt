@@ -60,3 +60,8 @@ before launch; until then orders are still sent on WhatsApp but not saved.
 
 PRIVACY PAGE
 Open privacy.html and fill in every [bracketed] part. Have a lawyer read it before going live.
+
+STOCK
+Every product has a "Stock (units in hand)" number (Admin > Add / Edit). Customers see In stock / Only N left / Out of stock.
+Orders placed by signed-in customers take their units out of stock automatically; cancelling an order in Admin > Orders puts them back.
+Orders sent on WhatsApp without signing in do not change stock; edit the number by hand for those sales.
