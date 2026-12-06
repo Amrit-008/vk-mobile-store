@@ -7,12 +7,6 @@ module.exports = async (req, res) => {
   try {
     const ip = String(req.headers['x-forwarded-for'] || 'unknown').split(',')[0].trim();
     const who = `ip=eq.${encodeURIComponent(ip)}`;
-    // record the attempt first, so many parallel guesses are all counted
-    await db('/rest/v1/login_attempts', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ip }) });
-    const since = new Date(Date.now() - 15 * 60 * 1000).toISOString();
-    const recent = await db(`/rest/v1/login_attempts?select=ip&${who}&at=gte.${since}&limit=6`);
-    if (recent.length > 5) return res.status(429).json({ error: 'Too many attempts. Wait 15 minutes.' });
-    // Password AND authenticator code must both be right; the error never says which one was wrong.
     const code = String(req.body?.code || '').replace(/\D/g, '');
     const step = same(req.body?.password || '', ADMIN_PASSWORD) ? totpMatch(code) : null;
     if (step === null) return res.status(401).json({ error: 'Incorrect password or code.' });
