@@ -5,7 +5,7 @@ const SUPABASE_URL = (process.env.SUPABASE_URL || '').trim().replace(/\/+$/, '')
 const KEY = (process.env.SUPABASE_SERVICE_KEY || '').trim();
 
 const configured = () => Boolean(SUPABASE_URL && KEY);
-const adminReady = () => configured() && (ADMIN_PASSWORD || '').length >= 10 && (SESSION_SECRET || '').length >= 32
+const adminReady = () => configured() && (ADMIN_PASSWORD || '').length >= 4 && (SESSION_SECRET || '').length >= 32
 ;
 
 async function db(path, { headers = {}, ...opts } = {}) {
